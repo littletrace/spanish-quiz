@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스페인어 첫걸음 퀴즈</title>
+<meta name="claude:search" content="스페인어 첫걸음 교재 1·2권의 과별 주요표현 256개로 만든 듀오링고식 4지선다 퀴즈. 과를 고르면 스페인어 문장을 보고 뜻을 고르거나 뜻을 보고 스페인어를 고르며, 하트와 XP로 진행하고 틀린 문제만 다시 풀 수 있다. 스페인 타일처럼 색색의 과 카드가 놓인 홈 화면과 큰 문제 카드로 이루어져 있다.">
+<meta name="theme-color" content="#1b1512">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+/* IDEA: 광장의 타일 벽 — 과 하나가 타일 한 장. 무역영어 퀴즈(TRADE YARD)와 같은 진행 방식 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1b1512);--ink:light-dark(#22160f,#f6ece2);--mut:light-dark(#6e5b4e,#b9a597);--line:light-dark(#eadccd,#3a2c24);--card:light-dark(#f7eee3,#271e19);--red:#c8102e;--sun:#f1bf00;--sea:light-dark(#1f5f8b,#5fa8d8);--ok:light-dark(#23874c,#4cc47f);--bad:light-dark(#c93a30,#ff6f63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.st{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.bar b{font-size:24px;color:var(--red)}.bar .sp{flex:1}
+.pill{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px}
+.pill svg{width:22px;height:22px}
+.reset{border:1px solid var(--line);background:none;border-radius:10px;min-height:36px;padding:0 12px;font-size:14px;font-weight:700;color:var(--mut)}
+.reset.arm{border-color:var(--bad);color:var(--bad)}
+.home h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:28px 0 6px;text-wrap:balance}
+.home .lead{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;background:var(--card);padding:6px;border-radius:14px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.cat{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:30px 0 12px}
+.cat h2{font-size:22px;margin:0}.cat span{font-size:14px;color:var(--mut)}.cat .sp{flex:1}
+.yard{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tile{position:relative;border:0;text-align:left;border-radius:8px;padding:16px 16px 14px;color:#fff;min-height:150px;display:flex;flex-direction:column;gap:4px;overflow:hidden;
+ background:radial-gradient(circle at 100% 0,rgba(255,255,255,.22) 0 34px,transparent 35px),radial-gradient(circle at 0 100%,rgba(0,0,0,.16) 0 46px,transparent 47px),var(--c);
+ box-shadow:inset 0 0 0 4px rgba(255,255,255,.16),0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}.tile:active{transform:translateY(2px);box-shadow:inset 0 0 0 4px rgba(255,255,255,.16),0 2px 0 rgba(0,0,0,.22)}
+.tile .no{font-size:46px;line-height:.9}.tile .t{font-weight:800;font-size:17px;line-height:1.3}.tile .d{font-size:13px;opacity:.92}
+.tile .meter{margin-top:auto;height:9px;border-radius:5px;background:rgba(0,0,0,.28);overflow:hidden}
+.tile .meter i{display:block;height:100%;background:var(--sun)}
+.tile .m{font-size:12px;font-weight:600;display:flex;justify-content:space-between}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;font-size:16px;background:var(--red);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.big{margin:22px 0 0}
+.note{font-size:13px;color:var(--mut);margin:28px 0 40px}
+.quiz{max-width:640px;margin:0 auto;padding:18px max(4vw,16px) 220px}
+.qtop{display:flex;align-items:center;gap:14px}
+.x{border:0;background:none;font-size:26px;width:44px;height:44px;color:var(--mut)}
+.prog{flex:1;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .3s}
+.hearts{font-weight:800;color:var(--bad);white-space:nowrap}
+.kind{margin:26px 0 8px;font-weight:700;color:var(--mut);font-size:15px}
+.prompt{font-size:clamp(23px,5vw,31px);font-weight:800;line-height:1.3;margin:0;display:flex;gap:10px;align-items:flex-start}
+.prompt span{flex:1}
+.say{flex:none;border:0;border-radius:12px;width:44px;height:44px;background:var(--sea);color:#fff;font-size:18px}
+.opts{display:grid;gap:12px;margin-top:22px}
+.opt{border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:var(--bg);padding:14px 16px;min-height:58px;text-align:left;font-size:17px;font-weight:600;display:flex;gap:12px;align-items:center}
+.opt kbd{flex:none;width:28px;height:28px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font:700 13px system-ui;color:var(--mut)}
+.opt:hover{background:var(--card)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.opt[disabled]{cursor:default}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sheet{position:fixed;left:0;right:0;bottom:0;padding:18px max(4vw,16px) calc(22px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .22s}
+.sheet.on{transform:none}
+.sheet.ok{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border-top:3px solid var(--ok)}
+.sheet.no{background:color-mix(in srgb,var(--bad) 16%,var(--bg));border-top:3px solid var(--bad)}
+.sheet .in{max-width:640px;margin:0 auto;display:grid;gap:6px;max-height:62vh;overflow:auto}
+.sheet h3{margin:0;font-size:22px}.sheet.ok h3{color:var(--ok)}.sheet.no h3{color:var(--bad)}
+.sheet p{margin:0;font-size:16px}.sheet .es{font-weight:800}.sheet .tip{font-size:14px;color:var(--mut)}
+.sheet .btn{margin-top:8px}.sheet.ok .btn{background:var(--ok)}.sheet.no .btn{background:var(--bad)}
+.res{text-align:center;padding-top:36px}
+.res h2{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:10px 0}
+.res .nums{display:flex;justify-content:center;gap:14px;margin:22px 0;flex-wrap:wrap}
+.res .nums div{border:2px solid var(--line);border-radius:14px;padding:12px 20px;min-width:120px}
+.res .nums b{display:block;font-size:28px}
+.res ul{text-align:left;padding:0;list-style:none;display:grid;gap:8px;margin:10px 0 24px}
+.res li{background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}
+.res li b{display:block}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <b class="st">PASO A PASO</b><span class="sp"></span>
+  <span class="pill" title="누적 XP"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="var(--sun)"/></svg><span id="sXp">0</span></span>
+  <button class="reset" id="reset" type="button">초기화</button>
+</div></header>
+<main id="app"><p class="wrap">불러오는 중…</p></main>
+<div class="sheet" id="sheet" role="status" aria-live="polite"><div class="in" id="sheetIn"></div></div>
+<script>
+// 스페인어첫걸음 1·2권 '주요표현' 페이지에서 옮김. 교재 철자가 표준과 다른 4문장은 표준 표기로 고치고 NOTE에 적음
+const U=[{"b":1,"n":"01","t":"¡Buenos días!","k":"좋은 아침입니다!","e":[["Buenos días.","안녕하세요. (아침 인사)"],["Buenas tardes.","안녕하세요. (낮 인사)"],["Buenas noches.","안녕하세요. (저녁, 밤 인사)"],["¿Cómo estás?","어떻게 지내니?"],["¿Cómo está?","어떻게 지내세요?"],["Estoy bien.","잘 지내."],["¿Y tú?","너는?"],["¿Y usted?","당신은요?"],["Mucho gusto.","처음 뵙겠습니다."],["Encantado. / Encantada.","만나서 반갑습니다."],["¡Hasta luego!","다음에 만나요!"],["¡Chao!","안녕!"],["¡Adiós!","안녕!"],["Gracias.","감사합니다."],["Muchas gracias.","정말 감사합니다."],["De nada.","천만에요."]]},{"b":1,"n":"02","t":"Soy coreano.","k":"나는 한국인입니다.","e":[["¿De dónde eres?","너 어디 출신이니?"],["Soy de Corea.","나는 한국 출신이야."],["Soy coreano.","나는 한국인이야."],["¿Qué es él?","그의 직업은 뭐니?"],["Él es profesor.","그는 교수야."],["Él no es estudiante.","그는 학생이 아니야."],["Somos altos.","우리는 키가 크다."],["No sois bonitos.","너희는 잘생기지 않았다."],["¿Cuánto es?","얼마예요?"],["Es un dólar.","1달러입니다."],["Son cinco dólares.","5달러입니다."],["Es caro.","비싸요."],["No es barato.","싸지 않아요."],["¿Qué día es hoy?","오늘은 무슨 요일입니까?"],["Hoy es martes.","오늘은 화요일입니다."],["No es miércoles.","수요일이 아닙니다."]]},{"b":1,"n":"03","t":"¿Cómo voy hasta allí?","k":"거기까지 어떻게 가면 되나요?","e":[["¿Dónde está la iglesia?","교회는 어디에 있어요?"],["¿Dónde están las tiendas?","가게들은 어디에 있어요?"],["La oficina está cerca de aquí.","사무실은 여기서 가까워요."],["La librería está lejos de aquí.","서점은 여기서 멀어요."],["Está un poco lejos.","조금 멀어요."],["El banco está enfrente de la cafetería.","은행은 카페 앞에 있어요."],["Hay un restaurante.","레스토랑이 있어요."],["Está a unos dos kilómetros.","2킬로미터 정도 거리예요."],["La farmacia está en esta calle.","약국은 이 거리에 있어요."],["El cine está en la plaza.","극장은 광장에 있어요."],["La oficina de correos está en el centro de la plaza.","우체국은 광장 중앙에 있어요."],["El hospital está a la izquierda de la escuela.","병원은 학교 왼쪽에 있어요."],["La escuela está a la derecha del hospital.","학교는 병원 오른쪽에 있어요."],["¿Cómo voy al museo?","박물관에 어떻게 가나요?"],["¿Cómo voy hasta allí?","거기까지 어떻게 가야 하나요?"],["Tomas el autobús.","버스를 타세요."]]},{"b":1,"n":"04","t":"¿Qué hora es?","k":"몇 시예요?","e":[["¿Qué hora es?","지금 몇 시인가요?"],["¿Qué hora tiene Ud.?","지금 몇 시인가요?"],["¿Tienes hora?","지금 몇 시인가요?"],["Es la una.","1시입니다."],["Son las doce.","12시입니다."],["Es la una y cuarto.","1시 15분입니다."],["Es la una de la tarde.","오후 1시입니다."],["Son las doce menos cuarto.","12시 15분 전입니다."],["Son las cinco menos diez.","5시 10분 전입니다."],["Son las dos en punto.","2시 정각입니다."],["Son las nueve de la mañana.","아침 9시입니다."],["Son las siete y media.","7시 반입니다."],["¿A qué hora llega el metro?","전철이 몇 시에 도착하나요?"],["La clase empieza a las cinco.","수업은 5시에 시작합니다."],["Estudio durante una hora.","한 시간 동안 공부합니다."],["Son casi las seis.","거의 6시입니다."]]},{"b":1,"n":"05","t":"¿Qué fecha es hoy?","k":"오늘은 며칠입니까?","e":[["¿Qué fecha es hoy?","오늘은 며칠입니까?"],["¿A cómo estamos hoy?","오늘은 며칠입니까?"],["Es el catorce de febrero.","2월 14일입니다."],["Estamos a catorce de febrero.","2월 14일입니다."],["Hoy es el día de san Valentín.","오늘은 발렌타인데이입니다."],["Llego a Seúl el doce de febrero.","2월 12일에 서울에 도착합니다."],["¿Qué día es hoy?","오늘은 무슨 요일입니까?"],["Hoy es lunes.","오늘은 월요일입니다."],["Voy a Busan el sábado.","토요일에 나는 부산에 갑니다."],["Voy a la iglesia todos los domingos.","매주 일요일 나는 교회에 갑니다."],["¿Qué tiempo hace hoy?","오늘 날씨가 어떻습니까?"],["Hace buen tiempo.","날씨가 좋습니다."],["Hace fresco.","선선합니다."],["No hace sol.","해가 없습니다."],["Está nublado y hace viento.","흐리고 바람이 붑니다."],["Hace calor.","덥습니다."]]},{"b":1,"n":"06","t":"¿Estudias mucho el español?","k":"스페인어를 열심히 공부하니?","e":[["Él toca bien la guitarra.","그는 기타를 잘 칩니다."],["Bailan bien la salsa.","그들은 살사를 잘 춥니다."],["Ellos compran libros.","그들은 책들을 삽니다."],["Estudiamos la matemática.","우리는 수학을 공부합니다."],["Cantamos juntos.","우리는 함께 노래합니다."],["¿Qué comes?","너 뭐 먹니?"],["Venden manzanas.","그들은 사과를 팝니다."],["El bebé bebe leche.","아기가 우유를 마신다."],["Los perros corren.","개들이 달립니다."],["Aprendemos la historia.","우리는 역사를 배웁니다."],["¿En dónde vives?","너 어디 사니?"],["Vivo en Seúl.","나는 서울에 살아."],["Abren la puerta.","그들은 문을 엽니다."],["Subimos a la montaña.","우리는 산에 오른다."],["Escribo la carta.","나는 편지를 쓴다."],["¿Cuándo partís para Argentina?","너희는 언제 아르헨티나로 떠나니?"]]},{"b":1,"n":"07","t":"Tengo hambre.","k":"배고파요.","e":[["¿Tienes mucho frío?","너 많이 춥니?"],["Sí, tengo mucho frío.","응, 많이 추워."],["¿Cuántos años tienes?","몇 살이니?"],["Tengo veinte años.","스무 살이야."],["¿Tienes un diccionario?","너 사전 있니?"],["No tengo nada.","난 아무것도 없어."],["No tenemos que dormir aquí.","우리는 여기서 자면 안 돼."],["¿Qué queréis hacer?","너희는 뭐 하고 싶니?"],["Queremos ir a la montaña.","우리는 산에 가고 싶어."],["No quiero estudiar ahora.","나는 지금 공부하고 싶지 않아."],["Voy a comprar manzanas en el mercado.","나는 시장에서 사과를 살 거야."],["¿Qué vas a hacer en el futuro?","너는 미래에 뭘 하고 싶니?"],["Voy a ser abogado.","나는 변호사가 될 거야."],["Quiero ser abogado.","나는 변호사가 되고 싶어."],["Vamos a España.","스페인에 가자."],["Vamos a ir a España.","우리는 스페인에 갈 것이다."]]},{"b":2,"n":"08","t":"La primavera empieza.","k":"봄이 오나 봐.","e":[["¿Puedes hablar inglés?","너 영어 할 줄 아니?"],["¿Podemos fumar aquí?","여기서 담배 피워도 됩니까?"],["Puedo ir contigo hasta el fin del mundo.","나는 너와 함께 세상 끝까지 갈 수 있어."],["Aquí podéis hablar en voz alta.","여기서 너희들은 큰 소리로 말해도 돼."],["¿Cuál prefieres entre esto y eso?","이것과 그것 중에 어떤 걸 더 좋아하니?"],["Prefiero la naranja a la manzana.","나는 사과보다 오렌지가 더 좋다."],["¿Qué piensas?","어떻게 생각해?"],["Pienso que este anillo es caro.","나는 이 반지가 비싸다고 생각해."],["¿En qué piensas?","뭐 생각해?"],["Pienso en ti.","너를 생각해."],["Tengo preguntas.","나는 질문이 있다."],["Hago preguntas a mi profesor.","나는 교수님께 질문을 한다."],["Tengo que hacer preguntas hoy.","오늘 나는 질문을 해야 한다."],["¿Por qué no comienza la película?","왜 영화가 시작하지 않지?"],["Mi hermano siempre no cierra la puerta.","내 동생은 항상 문을 닫지 않는다."],["Ellos mienten que son inocentes.","그들은 자신들이 무죄라고 거짓말을 한다."]]},{"b":2,"n":"09","t":"¿Cuándo estudias?","k":"너는 언제 공부하니?","e":[["¿Qué idioma estudias?","무슨 언어를 공부하니?"],["¿Qué libro vas a leer?","너는 무슨 책을 읽을 거니?"],["¿Cuál fruta quieres comprar?","무슨 과일을 사고 싶니?"],["¿Con quién él habla?","그는 누구랑 말하나요?"],["¿De quién es este libro?","이 책은 누구 것인가요?"],["¿Para quién es ese regalo?","이 선물은 누구 것인가요?"],["¿Por qué compra esto?","당신은 이걸 왜 사나요?"],["Porque hoy es el cumpleaños de mi madre.","왜냐하면 오늘은 엄마 생신이기 때문이에요."],["¿A quién amas?","너는 누구를 사랑해?"],["¿Dónde estás?","너 어디니?"],["¿De dónde eres?","넌 어디 출신이니?"],["¿Cuándo termina la clase?","수업이 언제 끝나나요?"],["¿A qué hora empieza la clase?","수업이 몇 시에 시작하나요?"],["¿Cuánto cuesta?","얼마입니까?"],["¿Cuántos son tus libros?","너의 책은 몇 권이니?"],["¿Cómo toca el piano?","피아노는 어떻게 치나요?"]]},{"b":2,"n":"10","t":"Ellos están bailando en el parque.","k":"그들은 공원에서 춤을 추고 있는 중이야.","e":[["Ella está leyendo una novela.","그녀는 어떤 소설을 읽는 중이다."],["Estoy hablando con mi mamá.","나는 엄마랑 이야기하고 있는 중이다."],["Estamos escuchando la música.","우리는 음악을 듣는 중이다."],["¿Qué estás escribiendo?","너는 무엇을 쓰는 중이니?"],["¿Qué está haciendo?","무엇을 하시는 중인가요?"],["¿Qué estás pensando?","너 무슨 생각을 하는 중이니?"],["Continúa nevando.","계속 눈이 온다."],["Sigue viendo la televisión.","계속 TV를 보고 있다."],["Ella lleva tres horas charlando.","그녀는 세 시간 동안 수다를 떠는 중이다."],["Llevo seis meses estudiando español.","스페인어를 6개월째 공부 중이다."],["Mis padres ven la televisión tomando cerveza.","부모님은 맥주를 마시며 TV를 보는 중이다."],["Paseamos por el parque escuchando la música.","우리는 음악을 들으며 공원을 산책한다."],["Los perros están muriendo por el calor.","개들이 더위 때문에 죽어가고 있다."],["Mi hermano está durmiendo.","내 동생은 자는 중이다."],["¿Adónde estás yendo?","어디 가고 있는 중이니?"],["Estamos cenando en un restaurante.","우리는 레스토랑에서 저녁을 먹는 중이다."]]},{"b":2,"n":"11","t":"La ventana está rota.","k":"창문이 깨져 있어.","e":[["Isabel es respetada entre los compañeros.","이사벨은 동료들 사이에서 존경받는다."],["La puerta está cerrada por mi amigo.","문이 내 친구에 의해 닫혔다."],["El libro está escrito por Paulo Coelho.","이 책은 파울로 코엘료에 의해 쓰여졌다."],["El nuevo continente está descubierto.","신대륙이 발견되었다."],["Recibo una carta escrita en inglés.","나는 영어로 쓰인 편지를 받았다."],["El soldado está muerto por su enemigo.","군인은 적에 의해 죽었다."],["El problema está resuelto.","문제가 해결되었다."],["Estoy muy cansada.","나는 매우 피곤하다."],["Estamos muy satisfechos.","우리는 아주 만족스럽다."],["El ladrón es capturado por la policía.","도둑은 경찰에 의해 잡혔다."],["La montaña está cubierta por la nieve.","산은 눈으로 덮여 있다."],["La cerveza es fabricada en esta fábrica.","맥주는 이 공장에서 생산된다."],["Julia es amada por sus padres.","훌리아는 부모님께 사랑받는다."],["Este barrio está destruido por la guerra.","이 동네는 전쟁으로 파괴되었다."],["Los perros están muertos por el calor.","개들이 더위로 죽었다."],["El actor es aplaudido por los espectadores.","배우는 관중들에게 박수를 받았다."]]},{"b":2,"n":"12","t":"¿Cuánto tiempo has viajado por el mundo?","k":"세계를 여행한 지 얼마나 됐니?","e":[["El tren ha llegado.","기차가 도착했다."],["Todavía no han llegado las cartas.","아직 편지가 도착하지 않았다."],["¿Has terminado la tarea?","너는 과제를 끝냈니?"],["Este mes he recibido tres cartas de mi amigo.","이번 달에 나는 내 친구로부터 세 통의 편지를 받았다."],["He vivido en España hasta este verano.","올 여름까지 나는 스페인에 살았다."],["Ha nevado mucho este invierno.","올 겨울에는 눈이 아주 많이 왔다."],["¿Desde cuándo has aprendido español?","언제부터 스페인어를 배웠니?"],["Hemos aprendido español desde hace tres años.","우리는 3년 전부터 스페인어를 배웠어."],["Nunca hemos estado en Cuba.","나는 쿠바에 가 본 적이 없다."],["He recibido buenas notas durante este semestre.","이번 학기에 나는 좋은 성적을 받았다."],["Todavía no he visto la película.","나는 아직 그 영화를 보지 않았다."],["¿Has cenado?","저녁 먹었니?"],["Hemos viajado a Perú este año.","올해 나는 페루를 여행했다."],["Esta semana he practicado el baile del flamenco.","이번 주에 나는 플라멩코 춤을 연습했다."],["¿Por qué no has venido hoy?","오늘 왜 오지 않았니?"],["He dormido todo el día.","나 오늘 하루 종일 잤어."]]},{"b":2,"n":"13","t":"Soy más guapo que él.","k":"나는 그보다 잘생겼어.","e":[["Ella es más alta que yo.","그녀는 나보다 키가 크다."],["Soy más bonito que tú.","나는 너보다 잘생겼다."],["Soy menor que tú.","나는 너보다 어리다."],["Tienes más libros que ella.","너는 그녀보다 더 많은 책을 가지고 있다."],["Tengo menos experiencia que el profesor.","나는 교수님보다 경험이 적다."],["Mi amigo es menos alto que yo.","내 친구는 나보다 키가 작다."],["Mi novio come menos que yo.","내 남자친구는 나보다 덜 먹는다."],["Mi novia come tan rápido como yo.","내 여자친구는 나만큼 빨리 먹는다."],["Este libro es tan bueno como eso.","이 책은 그 책처럼 좋다."],["Ella no tiene tanta ropa como tú.","그녀는 너만큼 옷이 없다."],["Él tiene tantos perfumes como ella.","그는 그녀만큼 향수를 가지고 있다."],["Mi novia es la más bonita en la escuela.","내 여자친구는 학교에서 제일 예쁘다."],["Eres el mejor estudiante en esta clase.","너는 이 반에서 가장 훌륭한 학생이다."],["Este libro es el más antiguo de la biblioteca.","이 책은 도서관에서 가장 오래됐다."],["Cuanto más, tanto mejor.","많으면 많을수록 좋다."],["Cuanto antes, mejor.","빠르면 빠를수록 좋다."]]},{"b":2,"n":"14","t":"No puedo recibirlo.","k":"나는 그걸 받을 수 없어.","e":[["Te quiero.","너를 사랑해."],["¿Me quieres?","너는 날 사랑하니?"],["Ella nos invita.","그녀는 우리를 초대한다."],["Ella no nos invita.","그녀는 우리를 초대하지 않는다."],["Quiero comprar las flores.","나는 꽃들을 사고 싶다."],["Quiero comprarlas.","나는 그것들을 사고 싶다."],["¿No lo puedes comer?","너 그거 못 먹니?"],["No puedo comerlo.","난 그거 못 먹어."],["Lo estoy leyendo.","나는 그것을 읽는 중이다."],["Estoy leyéndolo.","나는 그것을 읽는 중이다."],["Los estamos estudiando.","우리는 그것들을 공부 중이다."],["Estamos estudiándolos.","우리는 그것들을 공부 중이다."],["¿Por qué lo estás aprendiendo?","너는 왜 그걸 배우는 중이니?"],["¿Por qué estás aprendiéndolo?","너는 왜 그걸 배우는 중이니?"],["Porque quiero hablarlo bien.","왜냐하면 나는 그걸 잘 말하고 싶기 때문이야."],["Porque lo quiero hablar bien.","왜냐하면 나는 그걸 잘 말하고 싶기 때문이야."]]},{"b":2,"n":"15","t":"Mi novia siempre me da un regalo.","k":"내 여자친구는 항상 내게 선물을 줘.","e":[["¿Puedes darme este anillo?","너 나한테 이 반지 줄 수 있니?"],["Te doy este libro.","나는 너에게 이 책을 준다."],["Te quiero dar este libro.","나는 너에게 이 책을 주고 싶다."],["Quiero darte este libro.","나는 너에게 이 책을 주고 싶다."],["Quiero dártelo.","나는 너에게 이것을 주고 싶다."],["Les estoy enseñando la historia.","나는 당신들에게 역사를 가르치는 중이다."],["Estoy enseñándoles la historia.","나는 당신들에게 역사를 가르치는 중이다."],["Se la estoy enseñando.","나는 당신들에게 그것을 가르치는 중이다."],["Estoy enseñándosela.","나는 당신들에게 그것을 가르치는 중이다."],["Ellos me envían una caja.","그들은 나에게 상자 하나를 보낸다."],["Ellos me la envían.","그들은 나에게 그것을 보낸다."],["Le doy un regalo a ella.","나는 그녀에게 선물 하나를 준다."],["Se lo doy.","나는 그녀에게 그것을 준다."],["Quiero regalar una muñeca a mi hermano menor.","나는 내 동생에게 인형을 선물하고 싶다."],["Se la quiero regalar.","나는 내 동생에게 그것을 선물하고 싶다."],["Quiero regalársela.","나는 내 동생에게 그것을 선물하고 싶다."]]},{"b":2,"n":"16","t":"¿Te gusta el tango?","k":"넌 탱고를 좋아하니?","e":[["¿Te gusta la manzana?","너는 사과를 좋아하니?"],["Sí, me gusta mucho.","응, 아주 많이 좋아해."],["No, no me gusta.","아니, 나는 좋아하지 않아."],["Me gustan la manzana y la naranja.","나는 사과와 오렌지를 좋아한다."],["Le gusta bailar.","그는 춤추는 것을 좋아한다."],["Les gusta bailar.","그들은 춤추는 것을 좋아한다."],["Le gusta bailar y cantar.","그는 춤추는 것과 노래하는 것을 좋아한다."],["Me interesa mucho este libro.","나는 이 책에 아주 관심이 있다."],["A ellas no les interesa la historia.","그녀들은 역사에 관심이 없다."],["¿Cuál te gusta entre la manzana y la naranja?","너는 사과와 오렌지 중 무엇을 좋아하니?"],["Me gusta la manzana más que la naranja.","나는 오렌지보다 사과를 더 좋아한다."],["Te queda solo una fresa.","너에겐 딱 하나의 딸기가 남았다."],["Te quedan 10 días para la vacación.","너는 방학까지 10일이 남았다."],["¿Qué comida os gusta?","너희는 어떤 음식을 좋아하니?"],["Nos gusta la comida italiana.","우리는 이탈리아 음식을 좋아한다."],["Me gustas.","나는 네가 좋아."]]}];
+const NOTE={"Es un dólar.":"교재에는 dolar(악센트 없음)로 적혀 있어 표준 철자 dólar로 고쳤어요.",
+"Ellos me envían una caja.":"교재에는 envian으로 적혀 있어 표준 철자 envían으로 고쳤어요.",
+"Ellos me la envían.":"교재에는 envian으로 적혀 있어 표준 철자 envían으로 고쳤어요.",
+"Se la quiero regalar.":"교재에는 Le quiero regalarla.로 적혀 있어요. le와 la가 함께 오면 le가 se로 바뀌므로 표준 문장으로 고쳤어요. 같은 뜻의 Quiero regalársela.도 맞는 표현이에요."};
+// --- 문제 만들기(순수 함수) ---
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ALL=U.flatMap(u=>u.e.map(([es,ko])=>({es,ko,u:u.n,b:u.b})));
+function dedupe(list){const s=new Set();return list.filter(w=>!s.has(w.es)&&s.add(w.es))}
+// 오답 3개: 같은 과 → 같은 권 → 전체 순서로, 정답과 뜻이나 스페인어가 같은 것은 빼고 고름
+function makeQ(w,dir){
+  const key=dir==='es'?'ko':'es', taken=new Set([w[key]]), out=[];
+  for(const pool of [ALL.filter(x=>x.u===w.u),ALL.filter(x=>x.b===w.b),ALL]){
+    for(const x of shuffle(pool)){
+      if(out.length===3)break;
+      if(x.ko===w.ko||x.es===w.es||taken.has(x[key]))continue;
+      taken.add(x[key]);out.push(x[key]);
+    }
+    if(out.length===3)break;
+  }
+  return {w,dir,prompt:dir==='es'?w.es:w.ko,ans:w[key],opts:shuffle([w[key],...out])};
+}
+function buildSession(src,mode,n){
+  const ws=shuffle(dedupe(src)).slice(0,n||999);
+  return ws.map((w,i)=>makeQ(w,mode==='mix'?(i%2?'ko':'es'):mode)).map(q=>q);
+}
+// --- 저장 ---
+const LS='spanish-quiz-v1';
+let S={xp:0,best:{},mode:'mix'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=['#c8102e','#1f5f8b','#d9822b','#2e7d5b','#7a3b69','#b8860b','#3d5a80','#a63d40'];
+const MODES=[['mix','섞어서'],['es','스페인어 → 뜻'],['ko','뜻 → 스페인어']];
+const canSay='speechSynthesis' in window;
+const app=document.getElementById('app'), sheet=document.getElementById('sheet'), sheetIn=document.getElementById('sheetIn');
+let G=null; // 진행 중인 퀴즈
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/\s*\/\s*/g,', '));u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function home(){
+  G=null;sheet.className='sheet';document.getElementById('sXp').textContent=S.xp;
+  const tiles=b=>U.filter(u=>u.b===b).map((u,i)=>{const k='u'+u.n,best=S.best[k]||0,ci=(+u.n-1)%COL.length;
+    return `<button class="tile" style="--c:${COL[ci]}" data-go="${k}" type="button"><span class="no st">${u.n}</span><span class="t">${esc(u.t)}</span><span class="d">${esc(u.k)}</span><span class="meter"><i style="width:${best}%"></i></span><span class="m"><span>표현 ${u.e.length}개</span><span>최고 ${best}%</span></span></button>`}).join('');
+  const cnt=b=>U.filter(u=>u.b===b).reduce((s,u)=>s+u.e.length,0);
+  app.innerHTML=`<div class="wrap home"><h1>스페인어 첫걸음 주요표현</h1>
+  <p class="lead">과를 고르면 그 과의 주요표현 16개를 한 번씩 풀어요. 권 전체나 전부 섞기는 20문제예요. 같은 판 안에서는 같은 표현이 다시 나오지 않아요.</p>
+  <div class="seg" role="group" aria-label="문제 방향">${MODES.map(([m,l])=>`<button type="button" data-mode="${m}" aria-pressed="${S.mode===m}">${l}</button>`).join('')}</div>
+  <div class="cat"><h2>첫걸음 1</h2><span>01–07과 · 표현 ${cnt(1)}개</span><span class="sp"></span><button class="btn alt" data-go="b1" type="button">1권 섞어서 20문제</button></div>
+  <div class="yard">${tiles(1)}</div>
+  <div class="cat"><h2>첫걸음 2</h2><span>08–16과 · 표현 ${cnt(2)}개</span><span class="sp"></span><button class="btn alt" data-go="b2" type="button">2권 섞어서 20문제</button></div>
+  <div class="yard">${tiles(2)}</div>
+  <div class="big"><button class="btn" data-go="all" type="button">1·2권 전부 섞어서 20문제</button></div>
+  <p class="note">교재 '주요표현' 페이지의 문장과 뜻을 그대로 옮겼고, '주요표현 단어' 목록은 넣지 않았어요. 교재 철자가 표준과 다른 4문장은 표준 표기로 고치고, 정답 화면에 교재 표기를 적어 두었어요. 기록은 이 브라우저에만 저장돼요.</p></div>`;
+  hot();
+}
+function start(id){
+  let src,title,n;
+  if(id==='all'){src=ALL;title='1·2권 전부';n=20}
+  else if(id[0]==='b'){const b=+id[1];src=ALL.filter(w=>w.b===b);title=b+'권 섞기';n=20}
+  else{const u=U.find(x=>'u'+x.n===id);src=ALL.filter(w=>w.u===u.n);title=u.n+'과';n=0}
+  G={id,title,qs:buildSession(src,S.mode,n),i:0,hearts:5,right:0,xp:0,wrong:[],picked:null};
+  draw();
+}
+function retry(){
+  const ws=G.wrong.map(q=>q.w);
+  G={id:G.id,title:G.title+' 다시',qs:ws.map((w,i)=>makeQ(w,S.mode==='mix'?(i%2?'ko':'es'):S.mode)),i:0,hearts:5,right:0,xp:0,wrong:[],picked:null,retry:true};
+  draw();
+}
+function draw(){
+  if(!G)return home();
+  if(G.i>=G.qs.length||G.hearts<=0)return result();
+  const q=G.qs[G.i];
+  app.innerHTML=`<div class="quiz"><div class="qtop"><button class="x" data-act="quit" type="button" aria-label="그만하기">✕</button><div class="prog"><i style="width:${G.i/G.qs.length*100}%"></i></div><span class="hearts" aria-label="남은 하트 ${G.hearts}개">♥ ${G.hearts}</span></div>
+  <p class="kind">${esc(G.title)} · ${G.i+1}/${G.qs.length} · ${q.dir==='es'?'이 표현의 뜻은?':'스페인어로 어떻게 말할까요?'}</p>
+  <h2 class="prompt"><span>${esc(q.prompt)}</span>${q.dir==='es'&&canSay?'<button class="say" data-act="say" type="button" aria-label="발음 듣기">🔊</button>':''}</h2>
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" type="button" data-opt="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+  if(G.picked!=null)reveal(G.picked,true);
+  hot();
+}
+function pick(i){
+  if(!G||G.picked!=null)return;
+  G.picked=i;const q=G.qs[G.i],ok=q.opts[i]===q.ans;
+  if(ok){G.right++;G.xp+=10}else{G.hearts--;G.wrong.push(q)}
+  reveal(i,false);hot();
+}
+function reveal(i,quiet){
+  const q=G.qs[G.i],ok=q.opts[i]===q.ans;
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.ans)b.classList.add('good');else if(j===i)b.classList.add('wrong','shake')});
+  const note=NOTE[q.w.es];
+  sheetIn.innerHTML=`<h3>${ok?'정답이에요':'아쉬워요'}</h3><p class="es">${esc(q.w.es)}</p><p>${esc(q.w.ko)}</p><p class="tip">${q.w.u}과${note?' · '+esc(note):''}</p><button class="btn" data-act="next" type="button">계속</button>`;
+  sheet.className='sheet on '+(ok?'ok':'no');
+  if(!quiet&&q.dir==='ko'&&canSay&&ok)speak(q.w.es);
+  sheetIn.querySelector('.btn').focus({preventScroll:true});
+}
+function next(){if(!G)return;sheet.className='sheet';G.i++;G.picked=null;draw()}
+function result(){
+  sheet.className='sheet';
+  const total=G.qs.length,done=G.hearts<=0&&G.i<total,pct=Math.round(G.right/total*100);
+  if(!G.recorded){G.recorded=true;S.xp+=G.xp;if(!G.retry&&G.id[0]==='u'&&!done)S.best[G.id]=Math.max(S.best[G.id]||0,pct);save()}
+  document.getElementById('sXp').textContent=S.xp;
+  app.innerHTML=`<div class="quiz res"><p class="kind">${esc(G.title)}</p><h2>${done?'하트를 다 썼어요':pct===100?'모두 맞혔어요':'한 판 끝'}</h2>
+  <div class="nums"><div><b>${G.right}/${total}</b>맞힌 문제</div><div><b>+${G.xp}</b>XP</div></div>
+  ${G.wrong.length?`<p class="kind">틀린 표현 ${G.wrong.length}개</p><ul>${G.wrong.map(q=>`<li><b>${esc(q.w.es)}</b>${esc(q.w.ko)}</li>`).join('')}</ul>`:''}
+  <div class="row">${G.wrong.length?'<button class="btn" data-act="retry" type="button">틀린 것만 다시</button>':''}<button class="btn alt" data-act="again" type="button">같은 범위 다시</button><button class="btn alt" data-act="home" type="button">처음으로</button></div></div>`;
+  hot();
+}
+function hot(){window.claude?.hot?.snapshot?.(()=>({S,G}))}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.mode){S.mode=t.dataset.mode;save();home();return}
+  if(t.dataset.go){start(t.dataset.go);return}
+  if(t.dataset.opt!=null){pick(+t.dataset.opt);return}
+  const a=t.dataset.act;
+  if(a==='say')speak(G.qs[G.i].w.es);
+  else if(a==='next')next();
+  else if(a==='quit'||a==='home')home();
+  else if(a==='retry')retry();
+  else if(a==='again')start(G.id);
+});
+const rs=document.getElementById('reset');let armT;
+rs.addEventListener('click',()=>{
+  if(!rs.classList.contains('arm')){rs.classList.add('arm');rs.textContent='한 번 더 누르면 지워져요';clearTimeout(armT);armT=setTimeout(()=>{rs.classList.remove('arm');rs.textContent='초기화'},3000);return}
+  clearTimeout(armT);rs.classList.remove('arm');rs.textContent='초기화';S={xp:0,best:{},mode:S.mode};save();home();
+});
+document.addEventListener('keydown',e=>{
+  if(!G||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(G.picked==null&&/^[1-4]$/.test(e.key)&&G.i<G.qs.length&&G.hearts>0){pick(+e.key-1);e.preventDefault()}
+  else if(G.picked!=null&&e.key==='Enter'&&document.activeElement?.dataset.act!=='next'){next();e.preventDefault()}
+});
+const boot=d=>{if(d&&d.S)S=d.S;if(d&&d.G){G=d.G;G.i<G.qs.length&&G.hearts>0?draw():result()}else home()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+</body>
+</html>
