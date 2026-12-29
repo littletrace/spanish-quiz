@@ -134,24 +134,20 @@ let G=null; // 진행 중인 퀴즈
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/\s*\/\s*/g,', '));u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function home(){
   G=null;sheet.className='sheet';document.getElementById('sXp').textContent=S.xp;
-  const tiles=b=>U.filter(u=>u.b===b).map((u,i)=>{const k='u'+u.n,best=S.best[k]||0,ci=(+u.n-1)%COL.length;
+  const tiles=U.map((u,i)=>{const k='u'+u.n,best=S.best[k]||0,ci=(+u.n-1)%COL.length;
     return `<button class="tile" style="--c:${COL[ci]}" data-go="${k}" type="button"><span class="no st">${u.n}</span><span class="t">${esc(u.t)}</span><span class="d">${esc(u.k)}</span><span class="meter"><i style="width:${best}%"></i></span><span class="m"><span>표현 ${u.e.length}개</span><span>최고 ${best}%</span></span></button>`}).join('');
-  const cnt=b=>U.filter(u=>u.b===b).reduce((s,u)=>s+u.e.length,0);
   app.innerHTML=`<div class="wrap home"><h1>스페인어 첫걸음 주요표현</h1>
-  <p class="lead">과를 고르면 그 과의 주요표현 16개를 한 번씩 풀어요. 권 전체나 전부 섞기는 20문제예요. 같은 판 안에서는 같은 표현이 다시 나오지 않아요.</p>
+  <p class="lead">과를 고르면 그 과의 주요표현 16개를 한 번씩 풀어요. 전부 섞기는 16과 전체에서 20문제예요. 같은 판 안에서는 같은 표현이 다시 나오지 않아요.</p>
   <div class="seg" role="group" aria-label="문제 방향">${MODES.map(([m,l])=>`<button type="button" data-mode="${m}" aria-pressed="${S.mode===m}">${l}</button>`).join('')}</div>
-  <div class="cat"><h2>첫걸음 1</h2><span>01–07과 · 표현 ${cnt(1)}개</span><span class="sp"></span><button class="btn alt" data-go="b1" type="button">1권 섞어서 20문제</button></div>
-  <div class="yard">${tiles(1)}</div>
-  <div class="cat"><h2>첫걸음 2</h2><span>08–16과 · 표현 ${cnt(2)}개</span><span class="sp"></span><button class="btn alt" data-go="b2" type="button">2권 섞어서 20문제</button></div>
-  <div class="yard">${tiles(2)}</div>
-  <div class="big"><button class="btn" data-go="all" type="button">1·2권 전부 섞어서 20문제</button></div>
+  <div class="cat"><h2>01–16과</h2><span>표현 ${ALL.length}개</span></div>
+  <div class="yard">${tiles}</div>
+  <div class="big"><button class="btn" data-go="all" type="button">전부 섞어서 20문제</button></div>
   <p class="note">교재 '주요표현' 페이지의 문장과 뜻을 그대로 옮겼고, '주요표현 단어' 목록은 넣지 않았어요. 교재 철자가 표준과 다른 4문장은 표준 표기로 고치고, 정답 화면에 교재 표기를 적어 두었어요. 기록은 이 브라우저에만 저장돼요.</p></div>`;
   hot();
 }
 function start(id){
   let src,title,n;
-  if(id==='all'){src=ALL;title='1·2권 전부';n=20}
-  else if(id[0]==='b'){const b=+id[1];src=ALL.filter(w=>w.b===b);title=b+'권 섞기';n=20}
+  if(id==='all'){src=ALL;title='전부 섞기';n=20}
   else{const u=U.find(x=>'u'+x.n===id);src=ALL.filter(w=>w.u===u.n);title=u.n+'과';n=0}
   G={id,title,qs:buildSession(src,S.mode,n),i:0,hearts:5,right:0,xp:0,wrong:[],picked:null};
   draw();
